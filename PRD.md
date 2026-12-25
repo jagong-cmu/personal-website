@@ -356,89 +356,44 @@ inbound links. Blocking the crawler would make the exclusion weaker, not stronge
 
 ## 9. Visual direction
 
-**Plain. White. Empty.** This section was rewritten on 2026-08-19 after the owner reviewed
-three directions and rejected all three as "too cluttered, too fancy." The earlier
-"editorial and warm" specification was wrong and is void. The nearest reference is
-davidchung.io — the utilitarian one — not juliannth.com.
+**After okfrank.com.** Rewritten on 2026-12-25 on the owner's instruction to redesign the site
+as a replica of okfrank.com's style (decision 68). The previous "Plain. White. Empty."
+specification, its exceptions, and the decisions behind them (36, 41–53, 56–57) describe a
+design that no longer exists; they stay in the log as history and bind nothing.
 
-Hard rules, stated as prohibitions because that is how this direction fails:
+What the design is:
 
-- **Background is pure white** (`#FFFFFF`). Not cream, not sand, not off-white, not grey.
-- **Typography is a plain system font stack.** No Google Fonts. No display face, no serif,
-  no variable-width tricks, no letterspaced small caps. One family, two or three sizes.
-- **Negative space is the design.** Generous margins and large gaps are the point; if a
-  screen looks sparse, it is correct. Do not fill space.
-  - **Exception, owner's instruction 2026-08-20:** the measure is `880px`, widened from
-    `720px`, capped at `900px` because the About paragraph is the readability constraint.
-    "Do not fill space" is set aside for the single `--measure` token and nothing else
-    (decision 36). Do not narrow it back as a correction.
-- **No decoration.** No cards, no shadows, no gradients, no borders-as-styling, no
-  coloured panels, no badges, no signature motif.
-  - **Exception, owner's instruction 2026-08-19:** social links are monochrome inline-SVG
-    icons rather than the words "GitHub"/"LinkedIn"/"Email". Icons only for these three.
-  - **Exception, owner's instruction 2026-08-19:** the headshot is a circular crop, framed
-    on the head, and noticeably larger than a thumbnail. ~~This is the one shaped element
-    on the site.~~ **Amended 2026-08-25, decision 49:** it is one of two, the other being
-    the rounded Projects card below. That is a two-item list, not a loosening — every other
-    element on the site is square, and `check-design-rules.py` permits those two selectors
-    by name and nothing else.
-  - **Exception, owner's instruction 2026-08-21:** a Work entry may carry the company's
-    own logo beside the company name, in **full colour**. This sets aside "no badges" for
-    those marks only. Firstmate escalated the conflict with this section and offered a
-    monochrome treatment matching the `#111111` social icons; the owner reviewed it and
-    chose full colour anyway, so brand colour in the Work panel is the instruction, not an
-    oversight. Do not desaturate it, do not add a greyscale hover, and do not read it as
-    licence to loosen this section anywhere else — the mark itself is the exception, and
-    nothing may be drawn around it: no card, border, shadow, panel, or background. See
-    decision 41. The marks sit in a shared fixed-width column so the company names keep one
-    left edge; a ragged left edge is a defect, not the look of an absent mark (decision 42).
-    **Exception extended, owner's instruction 2026-08-24:** that column is `40px`, roughly
-    double the original 20px band, so the marks read at a deliberate size rather than as
-    title ornament (decision 44). Nothing else about the exception moves — still full colour,
-    still nothing drawn around the mark.
-  - **Exception, owner's instruction 2026-08-25:** a **Projects** entry is a rounded image
-    card. At rest it shows the project's screenshot and nothing else; the title, meta, and
-    a one-sentence description sit in an overlay revealed on hover. This sets aside "no
-    cards" and "no borders-as-styling" for the Projects panel only. Firstmate escalated the
-    conflict with this section before anything was built and the owner chose cards anyway,
-    then redirected the treatment to image-first with a hover reveal, so it is the
-    instruction, not an oversight to correct back. What it grants is exactly a `1px` border
-    in a light neutral (`--rule`, `#dcdcdc`), a `border-radius` on that card, a committed
-    screenshot filling it edge to edge, and a **flat** translucent white scrim behind the
-    revealed text. What it does not grant, inside the card or anywhere else: no shadow, no
-    gradient — the scrim is flat by rule, and CI rejects a gradient one — no coloured or
-    tinted panel, and **no motion**: the reveal is an instant opacity switch with no
-    transition, no fade, and no transform, and the near-zero motion rule below was not
-    relaxed for it. The radius makes the headshot no longer the only shaped element on the
-    site, and `check-design-rules.py` now permits exactly those two selectors by name and
-    nothing else. The panel carries a real interactive state, so its hidden text is live
-    markup, not dead: the title and description are in the DOM at all times and only
-    visually hidden, `:focus-within` opens the overlay for a keyboard user, and the overlay
-    itself is offered only where the device proves it can hover on a card wide enough to
-    hold it — `@media (hover: hover) and (pointer: fine) and (min-width: 768px)`. Everywhere
-    else the same text is laid out permanently under the image, because a device that cannot
-    hover cannot reach a reveal (decision 53). Work is
-    untouched: it shares `.entry` and `.entry-title` with Projects, and every card rule is
-    scoped to `[data-panel="projects"]` the way the Work logo column is scoped to
-    `[data-panel="work"]`. See decisions 45, 48–52 and 53.
-- **Colour is black text on white**, plus grey for metadata. At most one restrained accent,
-  used for links only. No accent backgrounds.
-  - **Exception, owner's instruction 2026-08-19:** the three social icons are near-black
-    (`#111111`), not accent-coloured. The accent itself is untouched — body links stay
-    visibly link-coloured. Do not "unify" the two: links that read as plain text are a
-    usability regression, not a simplification.
-  - **Exception, owner's instruction 2026-08-21:** company logos in the Work panel carry
-    their own brand colours, which are therefore the only colours on the site outside black
-    text, grey metadata, and the link accent. The exception is scoped to those marks: it
-    grants no accent background, no new text colour, and nothing to any other element. See
-    decision 41.
-- **Motion is near-zero.** A plain instant tab switch is the default. Nothing animates in on
-  scroll. This supersedes decision 24.
-- **No theme toggle.** The site is white. Dark mode is dropped for now; this supersedes
-  decisions 13 and 26 and is trivially re-addable if the owner asks.
+- **The name runs across the top edge**, first name at the left inset and last name at the
+  right, at display size. On the home page it is fixed over everything with
+  `mix-blend-mode: difference`, so it reads black on white and inverts over images, and it
+  shrinks once the page scrolls. On inner pages it scrolls away and links home.
+- **The bio is the front door.** Three short first-person paragraphs, set large, filling the
+  first screen and centred in it. It streams in a word at a time on load; a link arrives whole.
+  Work history lives in the bio as inline links, not as a list.
+- **One quiet row of small links** sits at the foot of the first screen: email, LinkedIn,
+  GitHub, Projects, Journey, Blog, and the local time in Pittsburgh.
+- **Below the bio, the owner's photographs** fill a grid of square tiles, three across, each
+  photo contained within its square whatever its shape. A tile opens the photo full screen on
+  white. They are a curated selection from the owner's Unsplash profile, committed to
+  `photography/` with every metadata segment stripped (decision 70).
+- **Projects have their own page**, `projects.html`: the screenshots two across at the
+  measure, each opening the same full-screen viewer with its title, meta and one-sentence
+  description. Without a script, that text sits under each screenshot.
+- **Inner pages** (Projects, Journey, Blog, posts) keep the name across the top and set their
+  content at the same measure and sizes as the bio.
 
-The headshot appears in the front-door header as a **circle, cropped to the head**, at a
-size that reads as a portrait rather than an avatar. No border, no shadow, no filter.
+Hard rules, each enforced in CI where a rule can be:
+
+- **Background is pure white** (`#FFFFFF`). No dark mode.
+- **One system font stack**, no downloaded fonts. **Exactly three type sizes**: the name
+  (64px), the body (`clamp(20px, 1.85vw, 28px)`), and the small row (13px), each one token, with
+  smaller values on phones.
+- **Colour is near-black (`#111111`) on white, plus one grey (`#767676`) for metadata.** Links
+  are ink with a faint underline rule and fill solid ink, text turning white, on hover.
+- **No shadows, no gradients, no rounded corners.** Every element is square.
+- **Motion is allowed, and only with an off switch.** The stream, the name shrink, the link
+  fill and the viewer fade all stop under `prefers-reduced-motion: reduce`.
+- **Zero external requests**, as before (decision 37).
 
 ## 10. Delivery plan
 
@@ -573,3 +528,13 @@ See §7.5.
 | 65 | **The `api/` functions have their own CI check, run against a stub GitHub API** | Firstmate's finding 2026-09-01, following two defects that only a running function would show. `publish()` staged `drafts/<slug>.md` for deletion unconditionally, but a tree entry with a null sha is rejected for a path that is not in the base tree, so the ordinary first publish — written and published without ever pressing Save draft — and every republish after it would have failed as a bare 500 with the post itself fine; the stub used during the build accepted the absent delete and hid it. And the JSON-LD block interpolated the post's title, summary and date with `JSON.stringify` alone, which does not escape `<`: an HTML parser ends a `<script>` at the first `</script` whatever the JSON quoting, so a title merely mentioning one truncated the block and dropped the rest into the page as live markup — the one place in the renderer where a post's words reached the output without `escapeHtml`, against the guarantee decision 60 and §6 make. Both are fixed at the point of the defect (`posts.locate()`, `jsonForScript()`), and `node .github/scripts/test-api.js` is now the third step of the same CI job: standard library only, no `package.json` and no dependencies, so decision 58 is untouched. The stub refuses a null-sha delete for an absent path the way the real endpoint does, which is what makes the class of defect visible rather than the single instance |
 | 66 | **§7.3's sharp variant pipeline is suspended, not pending: step 1's metadata strip binds unchanged, steps 2 and 3 are withdrawn** | Owner's decision 2026-09-01, on firstmate's finding, taken as option A — ship as documented. Decision 58 removed the build step and refuses the `package.json` sharp would need, so §7.3's steps 2 and 3 (fixed-width AVIF/WebP variants generated at build time, served via `srcset`) describe a mechanism this project no longer has. The contradiction was raised rather than left for a future session to rediscover, and the owner chose to record it as a suspension rather than re-specify variant generation around the absent build. **What it gives up:** no pre-generated responsive variants, so an image is served at whatever size it was committed at, and the `-resize` inside the manual `magick` invocation is the only sizing the site does. **What it does not touch:** step 1, the GPS/EXIF strip, which §8 says cannot be disabled — it binds every committed image exactly as before, is satisfied by the `magick` command `AGENTS.md` records, and is enforced structurally by CI's `no-image-metadata` rule (decision 33); and the separate rule that Vercel's runtime image optimizer is never invoked, which is about metered optimization on the Hobby plan and still holds. **Condition for revisiting:** image-heavy content that actually demands responsive variants. Until then this is closed, and the mechanism a re-specification would need is an owner decision, not a gap for an agent to fill |
 | 67 | **Two hackathon projects join the Projects panel, newest first: Dojo (HackMIT) and Aria (HackCMU)** | Owner's instruction 2026-10-15. Both are September 2026 builds, so they go above ManuAI with Dojo first, and the three existing cards keep their order. Neither carries a prize, so neither description names one. **Links, confirmed by the owner:** Dojo's title links to its repository, `https://github.com/jagong-cmu/buildersystem`, which the existing `github.com/jagong-cmu` prefix already permits. Aria's title — the name the app shows on screen, chosen by the owner over the repository's working name *Karaoke Arena* — links to the live site, `https://karaoke-arena.vercel.app`, now added to `ALLOWED_LINK_PREFIXES` on this confirmation, and its repository `https://github.com/jagong-cmu/hackcmu-project` sits in a Repository row the way PatientScope's does. The owner supplied both images and each is cropped to the shared 12:5 ratio and stripped with the recorded `magick` invocation, and carries `loading="lazy"` (decision 54). `projects/dojo.png` is the build-guide screen with the glasses feed. `projects/aria.png` is one frame of the owner's Aria demo recording, grabbed with `ffmpeg` and then put through the same `magick` command. **That frame shows a second person, the owner's teammate, and the owner confirmed on 2026-10-15 that he agreed to appear** — confirmed before the file shipped because git history is public and permanent, on the terms decision 55 sets. The crop removes the caption that named him. It is a confirmation for this file only: a different frame or a wider crop needs its own |
+| 68 | **The site is redesigned after okfrank.com; §9 is rewritten around it** | Owner's instruction 2026-12-25: "do a replica of this site... redesigned based on this website's style, color scheme". The fixed split name, streamed bio, quiet link row and square image grid replace the tabbed About/Work/Projects front door, the headshot, the Work logos and the rounded Projects cards, so decisions 36, 41–53 and 56–57 are history. Copy is first person (the reference writes in the third person; the owner's own voice on this site and blog is first person) and adds Hardbook, the owner's current company, from the owner's own records because LinkedIn refuses automated reads. CI follows: `RADIUS_EXEMPT_SELECTORS` is emptied, and the motion ban becomes `reduced-motion`, which permits motion only beside a `prefers-reduced-motion: reduce` block. The font is the system stack rather than the reference's self-hosted face, keeping decision 37 intact |
+| 69 | **Hardbook links to `https://hardbook.io`, and the owner is its co-founder** | Owner's confirmation 2026-12-25, recorded as decision 30 requires before a destination joins `ALLOWED_LINK_PREFIXES`. The URL had been seen only in a co-founder's email domain, so it stayed unlinked until confirmed |
+| 70 | **Projects move to their own page, `projects.html`; the home page grid shows the owner's photography instead** | Owner's instruction 2026-12-25, pointing at okfrank.com's photo grid and at the owner's Unsplash profile (`unsplash.com/@jonathangongphotography`, 160 photos). The 18 most recent are committed to `photography/`, long edge capped at 1400px (about 4.2MB together, each `loading="lazy"`), not all 160: the site has no resize pipeline (decision 66), so every photo is a full-size download, and committing the whole portfolio would weigh tens of megabytes in a public repository. The selection is a default for the owner to change. Unsplash's CDN files carry ICC and other APPn segments, which `no-image-metadata` refuses, so each was rewritten keeping only the segments that decode the image. Several of Unsplash's generated descriptions were vague or wrong (it called the Art Museum steps "a set of stairs"), so every alt text was checked against the photo and rewritten where needed |
+| 71 | **More negative space: the body steps down to `clamp(20px, 1.85vw, 28px)` at line-height 1.6, and the gaps open up site-wide** | Owner's instruction 2026-12-25 that the site felt too close together. Measured beside okfrank.com at 1392x882: the photo grids matched, but the bio (117 words against okfrank's 70) ran 656px tall from just under the name and spilled past the first screen. At the new size it starts 220px down and runs 453px (okfrank: 238px and 416px). The copy was left alone; trimming it is the other lever and is the owner's call |
+| 72 | **The bio drops 996 Ventures, expands Corgi, and ends on fun projects: the CMU Simulator (`https://cmu-simulator.vercel.app`) and Mellion (`https://mellion.fun`)** | Owner's instruction 2026-12-25 to remove the 996 line, focus on Corgi, and link the deployments of "the cmu sim and cmu krillion", then: "cmu krillion is called mellion". The simulator's deployment is named in its repo's homepage field; `mellion.vercel.app` redirects to `mellion.fun`, titled "Mellion: The Daily CMU Trivia Game". Both join `ALLOWED_LINK_PREFIXES` on that confirmation. The Corgi detail is the owner's own wording from the former Work entry. ManuAI, Aria and Dojo leave the bio; they remain on the Projects page |
+| 73 | **Framed pictures, icon links, and the owner's X profile (`https://x.com/randomuserforj`)** | Owner's instruction 2026-12-25: frame every image for contrast and definition, leave the tech stack out of the Corgi Cafe app, add the X profile, and show icons in place of the words LinkedIn and GitHub. Every image (home photographs, project screenshots, the viewer, journey photos, post images) gets a white mat inside a dark hairline: a border and padding, not a shadow or a radius, so `no-decoration` still holds. The icons are inline SVG paths (no request), drawn in `currentColor` so they grey on hover like the words beside them, each with an `aria-label`. The X profile joins `ALLOWED_LINK_PREFIXES` and the JSON-LD `sameAs` |
+| 74 | **Pictures respond to the mouse** | Owner's instruction 2026-12-25: an animation on every image as the mouse passes over it. A framed picture lifts 6px and grows 2.5% while its hairline darkens to ink, easing in over 0.45s. Only under a fine pointer that can hover, so a tap on a phone does not leave a picture stuck raised, and switched off entirely under `prefers-reduced-motion: reduce`. A transform, not a shadow, so `no-decoration` holds |
+| 75 | **The home page shows landscape photographs only, all one shape** | Owner's instruction 2026-12-25: no mix of portrait and landscape, only landscape images of the same dimensions. The five portrait photographs leave the grid (red-and-white-tower, tree-lined-road, moon-tall, guitar-sign, autumn-street), and the files with them. Twelve remain, every one 1400 by 933 (3:2), so they fill the grid's three, two and one columns with no orphan row; red-ornaments leaves to make it twelve, holiday-bow already standing for the season. Project screenshots were already all one landscape shape (1080 by 450) |
+| 76 | **Pictures pixelate under the mouse; the frames are gone** | Owner's instruction 2026-12-25: remove the borders on the images and pixelate them on hover instead. Supersedes the frames of decision 73 and the lift of decision 74. On a mouse's entry a canvas is laid over the picture and redrawn at 72, 36, 20, 12, 8 blocks across and back up to 140, 50ms a frame, then removed: half a second of breaking into blocks and resolving. CSS has no pixelate filter, so a few lines of inline script do it, on the home page, Projects and Journey. Same-origin images, so the canvas is never tainted. Mouse only; nothing at all under `prefers-reduced-motion: reduce` |
+| 77 | **No Pittsburgh clock** | Owner's instruction 2026-12-25: remove the line showing the time in Pittsburgh. The contact row ends at Blog; the clock's markup, script and `.time` rule are gone |

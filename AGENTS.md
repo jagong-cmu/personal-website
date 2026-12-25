@@ -6,7 +6,7 @@ This file is the project's committed home for project-intrinsic agent knowledge:
 
 ## The stack: hand-written static HTML plus `api/` functions
 
-`index.html`, `journey.html`, `blog.html`, `headshot.jpg`, `journey/`, `logos/`, `projects/`,
+`index.html`, `projects.html`, `journey.html`, `blog.html`, `headshot.jpg`, `journey/`, `logos/`, `projects/`, `photography/`,
 the root icons, and `robots.txt` / `sitemap.xml` at the repo root are the site, **live in
 production on `jonathangong.com`** via Vercel zero-config. They are intentionally
 hand-written, self-contained (inline `<style>`, inline `<script>`, inline SVG), and have
@@ -93,80 +93,37 @@ same reasoning `robots.txt` already gives for `journey.html`.
 
 ## Binding visual constraints
 
-`PRD.md` §9 is a list of prohibitions, not preferences, and the owner has rejected several
-designs for unrequested "improvement". Before changing anything visual, read §9. The short
-form: pure `#FFFFFF` background, system font stack only (no Google Fonts), at most three
-type sizes, no shadows/gradients/coloured panels/animation/dark mode. The exceptions §9
-grants to those are the inline-SVG social icons — near-black `#111111`, deliberately *not*
-the link colour — the circular headshot (one of only two elements permitted a non-zero `border-radius`), and the
-**full-colour company logos in the Work panel** (`logos/`, `.entry-logo`, decision 41).
-That last one is an owner override of "no badges" and of the palette limit, chosen over a
-monochrome treatment firstmate recommended: do not desaturate it back, and do not read brand
-colour in Work as licence anywhere else. Nothing may be drawn around a mark, and a company
-whose logo source the owner has not confirmed carries none — no placeholder, initial, or
-generic glyph stands in for it, and the slot simply stays empty (decision 30 covers logo
-sources as it covers links). All four current entries happen to carry a mark, so the rule has
-no live example on the page; it still binds the next entry added. The marks sit in a shared
-fixed-width column — 40px on the owner's instruction of 2026-08-24, decision 44 — so all four
-company names keep one left edge and an unmarked entry would hold the same indent; a ragged
-left edge is a defect, not the look of an absent mark (decision 42). At 40px a mark no longer
-fits the title's line box, so a Work entry is a two-column grid rather than an inline image.
-That grid is scoped to `[data-panel="work"]`: the Projects panel shares `.entry` and
-`.entry-title` and must not gain a column.
+`PRD.md` §9 is the specification and the owner has rejected several designs for unrequested
+"improvement", so read it before changing anything visual. **Since 2026-12-25 the site follows
+okfrank.com** (decision 68), which replaced the earlier panels, headshot, Work logos and
+rounded Projects cards wholesale — the decisions describing those (41–53) are history, not
+live rules. The short form: pure `#FFFFFF`, one system font stack, exactly three type sizes
+(`--t-display` for the name, `--t-body`, `--t-small`), no shadows, gradients, rounded corners
+or dark mode. Motion is permitted only alongside a `prefers-reduced-motion: reduce` block that
+switches it off; CI's `reduced-motion` rule enforces the pairing.
 
-§9 grants one further exception of the same kind, and it is the **Projects panel: rounded
-image cards with a hover reveal** (decisions 45, 48–52 and 53, owner's instruction 2026-08-25).
-At rest a card is the screenshot from `projects/` and nothing else, filling it edge to edge
-inside a `1px` hairline (`--rule`) and a `border-radius` that clips it. The title, meta,
-one-sentence description, and any links row live in an overlay revealed on hover over a flat
-`rgba(255,255,255,0.94)` scrim — white and near-opaque so contrast does not depend on which
-screenshot the text lands over. All of it is an explicit override of §9's "no cards, no
-borders-as-styling", escalated by firstmate before anything was built and confirmed by the
-owner, so it is not an oversight to correct back. It grants the border, the radius, the image,
-and that flat scrim, and nothing more: no shadow, no gradient (CI rejects one, including as a
-scrim), no tinted panel, and **no motion** — the reveal is an instant opacity switch, §9's
-motion rule and CI's `transition` ban were not relaxed for it (decision 52), and easing it is
-an owner decision to reopen, not a gap to close.
+Load-bearing details that look removable and are not:
 
-The radius means **the headshot is no longer the only rounded element on the site**.
-`check-design-rules.py` now names exactly two selectors in `RADIUS_EXEMPT_SELECTORS` and
-matches the whole selector, not a substring, so a radius on anything else — including
-`[data-panel="projects"] .entry-title`, which merely shares a prefix — still fails.
-`test-design-rules.py` pins both halves; extend it, don't loosen it.
-
-**The Projects panel is the one part of this site with a live interactive state, so its hidden
-text is live markup, not leftovers — do not read it as dead and delete it.** The title and
-description sit in the DOM at all times and are hidden only by `opacity`, never `display:
-none`, `visibility: hidden`, `aria-hidden`, CSS `content`, or script, so a screen reader reads
-all three with no interaction. `:focus-within` opens the overlay for a keyboard user. And the
-overlay is not the default state at all: **the permanent layout is the default and the overlay
-is a capability-gated enhancement** (decision 53). `.entry-reveal` is static, opaque and
-unscrimmed in the base rules, and only inside
-`@media (hover: hover) and (pointer: fine) and (min-width: 768px)` does it become the absolute,
-scrimmed, `opacity: 0` overlay. Gating on width alone was the bug: an iPad reports a wide
-viewport and no hover, so it got neither the overlay nor the text, and a hovering window in the
-561-660px band clipped the title off the top of a card whose height is locked to the image's
-12:5 ratio. The 768px floor is measured — PatientScope and Aria tie for the tallest overlay (52px clear at
-768px, measured 2026-10-15) and PatientScope only clears its own 28px top padding from 720px up — so re-measure both before lowering it. Those
-three paths are load-bearing; a change that leaves the description reachable only by mouse is a
-regression.
-
-A linked card is the click target through an empty `::after` stretched from the title's `<a>`,
-so the visible link stays on the title text. Chalk has no confirmed destination, so it carries
-no anchor and nothing in it implies a click — that absence is decision 47, not a gap to fill —
-and its `tabindex="0"` exists solely so a keyboard user can open its reveal. Descriptions are
-one sentence each (decision 50); ManuAI's 1st-place hackathon line was kept through that cut on
-purpose; the About paragraph no longer mentions it, so that entry is the award's only
-home in the front-door panels, and `journey.html` narrates the same win separately in
-its Summer 2026 era (decision 56). Cards are one per row (decision 51): three across
-was measured at about 234x97 per image and rejected as unreadable. All five images
-share one ratio and one pixel size on purpose — re-crop, never letterbox or stretch, if
-another is added. Each `projects/` `<img>` carries `loading="lazy"` alongside its intrinsic
-`width`/`height` (decision 54): the PNGs are well over 1MB together and `display: none` on the
-inactive panel does not stop a browser fetching them, so every new screenshot gets the attribute
-too. Every card rule is scoped to `[data-panel="projects"]` the way the Work grid
-is scoped to `[data-panel="work"]`, and for the same reason: verify both panels after touching
-either.
+- **The bio stream hides text only after the script has wrapped it** (`data-stream="ready"`),
+  and the hide rule is gated on `html.js`. With no script, or with reduced motion, the bio is
+  plain visible text. Start the stream from a timer, not `requestAnimationFrame` — rAF does not
+  fire in a background or headless tab, which left the bio invisible.
+- **A photo committed to `photography/` must lose every APP1–APP15 segment, ICC included** — Unsplash's
+  files carry them and `no-image-metadata` refuses them. There is no ImageMagick on the owner's
+  machine; rewriting the JPEG's segments with the standard library worked (decision 70).
+- **`.tile-info` is the viewer's content and the no-script fallback at once.** Photo tiles have
+  none; the viewer then shows the image alone. The script copies
+  its markup into the `<dialog>`; without a script (or without `<dialog>` support, where the
+  script drops `html.js`) it is laid out under each tile. Do not delete it as hidden dead markup.
+- **The masthead is lifted out of `blog.html` into every post** by `api/_lib/render.js`, inside
+  `.page`. That is why `.page` is full width and holds everything *after* the header to the
+  measure, and why the inner-page name is a `<p>` (a post's `<h1>` is its title). Only
+  `index.html` carries `is-fixed`, the blend mode and the scroll shrink; the shrink is a
+  `transform: scale()`, not a font-size change, which would make a fourth type size.
+- **Links carry negative horizontal margin to cancel their hover padding**, so punctuation sits
+  flush. A link that is a layout box (the name, the small rows) resets the margin.
+- `logos/` and `headshot.jpg` are no longer shown on any page. The headshot is still the
+  Open Graph image; the logos are unused and kept only because removing them was not asked for.
 
 Three further prohibitions bind this site as owner decisions rather than §9 text, so do not
 expect to find them there: **zero external requests** (no web fonts, no CDN, no external
@@ -224,8 +181,8 @@ every push and pull request. Run it locally before pushing a visual change; a fa
 the rule and where it fired. It is a guard, not the specification — `PRD.md` §9 is.
 `.github/scripts/test-design-rules.py` runs beside it in the same job and pins the parts of
 the checker that are easy to loosen by accident — which `<link>` elements
-`zero-external-requests` permits (`PRD.md` decision 37), which selectors may carry a
-`border-radius` (decision 49), and, since the checker started *discovering* public pages
+`zero-external-requests` permits (`PRD.md` decision 37), that no selector may carry a
+`border-radius` and that motion needs its reduced-motion opt-out (decision 68), and, since the checker started *discovering* public pages
 rather than listing three, that post pages fall inside the walk and `admin/` falls outside
 it. The rules that scan for declarations read `css_lines_of()` — `<style>` contents and
 inline `style=` values — and not the raw page, because a post's body is prose and rendered

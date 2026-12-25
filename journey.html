@@ -10,16 +10,22 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
+/* The look follows okfrank.com, on the owner's instruction of 2026-12-25 (PRD section 9,
+   decision 68): a white page, one system face set large, the name split across the top
+   edge, a bio that streams in word by word, a quiet row of small links, and a grid of
+   images that open full screen. Three sizes only: the name, the body, and the small row. */
 :root {
   --ink: #111111;
-  --grey: #6b6b6b;
-  --link: #0645ad;
-  --icon: #111111;
-  --rule: #dcdcdc;
-  --measure: 880px;
-  --t-meta: 15px;
-  --t-body: 17px;
-  --t-lead: 19px;
+  --grey: #767676;
+  --rule: rgba(17, 17, 17, 0.15);
+  --t-display: 64px;
+  --t-body: clamp(20px, 1.85vw, 28px);
+  --t-small: 13px;
+  --name-top: clamp(22px, 2vw, 32px);
+  --page-inset: clamp(20px, 2.6vw, 40px);
+  --gutter: clamp(24px, 4vw, 64px);
+  --measure: min(70%, 960px);
+  --clearance: calc(var(--name-top) + var(--t-display) * 1.1 + 24px);
 }
 * { box-sizing: border-box; }
 html {
@@ -35,264 +41,277 @@ body {
   line-height: 1.6;
   font-weight: 400;
   overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-.page {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 96px 64px 160px;
-}
-a { color: var(--link); text-decoration: underline; }
-a:hover { text-decoration: underline; }
 p { margin: 0; }
-ul { margin: 0; padding: 0 0 0 20px; }
-li { margin: 0 0 8px; }
-li:last-child { margin-bottom: 0; }
+img { display: block; max-width: 100%; height: auto; }
+/* Under a mouse a picture breaks into coarse blocks and resolves again. The script lays a
+   small canvas over it, and this rule scales the canvas up without smoothing. */
+.pixel-veil { position: absolute; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+.tile-open, .photo { position: relative; }
 
-/* Header */
-.masthead { display: flex; gap: 20px; align-items: flex-start; }
-.masthead img {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-  flex: 0 0 auto;
-}
-.identity { min-width: 0; }
-.name { font-size: var(--t-lead); font-weight: 600; margin: 0 0 6px; line-height: 1.35; }
-.oneline { margin: 0 0 12px; }
-.links { display: flex; align-items: center; margin: -10px 0 -10px -12px; }
-.links a {
-  color: var(--icon);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
+/* A link is underlined by a faint rule and fills with ink on hover, the text turning white. */
+a {
+  color: inherit;
   text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.04em 0.16em;
+  margin: 0 -0.16em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 0.3s ease-out, color 0.3s ease-out, border-color 0.3s ease-out;
 }
-.links a:hover { color: var(--link); }
-.links svg { display: block; }
+a:hover { background-color: var(--ink); color: #FFFFFF; border-bottom-color: var(--ink); }
+a:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
 
-/* Tabs */
-.tabs {
-  margin: 40px 0 0;
+/* The small row of links: no rule, no fill, a grey on hover. */
+.quiet {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 24px;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin: 0;
+  font-size: var(--t-small);
+  letter-spacing: 0.06em;
+  line-height: 1.4;
 }
-.tabs a {
-  color: var(--grey);
-  text-decoration: none;
-  padding: 2px 0;
+.quiet a { border: 0; padding: 12px 6px; margin: -12px -6px; transition: color 0.12s; }
+.quiet a:hover { background-color: transparent; color: var(--grey); }
+.quiet .icon { display: inline-flex; align-self: center; }
+.quiet .icon svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+
+/* The name: first name on the left edge, last name on the right. */
+.masthead { padding: var(--name-top) var(--page-inset) 0; }
+.name {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin: 0;
+  font-size: var(--t-display);
+  font-weight: 400;
+  line-height: 1.1;
 }
-.tabs a:hover { color: var(--ink); }
-.tabs a[aria-current] {
+.name a { display: flex; justify-content: space-between; flex: 1; border: 0; padding: 0; margin: 0; }
+.name a:hover { background-color: transparent; color: var(--grey); }
+.name .first { transform-origin: left top; }
+.name .last { transform-origin: right top; }
+
+/* On the home page the name is fixed over everything and inverts whatever is beneath it,
+   then shrinks once the page scrolls. */
+.masthead.is-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  color: #FFFFFF;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+.masthead.is-fixed .name > span { transition: transform 0.18s ease-out; }
+.masthead.is-fixed[data-compact="true"] .name > span { transform: scale(0.625); }
+
+/* Home: the bio fills the first screen, with the small row pinned to its foot. */
+.information { position: relative; display: flex; flex-direction: column; min-height: 100svh; }
+.about {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  width: var(--measure);
+  margin: 0 auto;
+  padding: calc(var(--clearance) + 48px) 0 160px;
+}
+.bio { display: flex; flex-direction: column; gap: 1.6em; font-weight: 450; text-wrap: pretty; }
+html.js .bio[data-stream="ready"] .tok { opacity: 0; }
+.bio[data-stream="playing"] .tok { animation: stream-in 50ms ease-out both; animation-delay: var(--d); }
+@keyframes stream-in { from { opacity: 0; } to { opacity: 1; } }
+.contact {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  justify-content: center;
+  padding: 0 var(--page-inset) calc(24px + env(safe-area-inset-bottom, 0px));
+  transition: opacity 0.18s;
+}
+.information:has(.bio[data-stream="ready"], .bio[data-stream="playing"]) .contact { opacity: 0; visibility: hidden; }
+
+/* Home: the project grid. Square tiles, each image contained within its square. */
+.collection { padding: 48px var(--page-inset) calc(var(--gutter) * 2); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.tile { margin: 0; min-width: 0; }
+.tile-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0 10%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--t-small);
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  cursor: zoom-in;
+}
+/* Contained in the square whatever its shape: a wide image spans it, a tall one stands in it. */
+.tile-open img { max-width: 100%; max-height: 78%; width: auto; height: auto; }
+.tile-open:focus-visible { outline: 1px solid var(--ink); outline-offset: -6px; }
+.tile-label .tile-year { color: var(--grey); }
+/* What the viewer shows. Without a script it is simply laid out under the tile. */
+.tile-info { padding: 0 8% var(--gutter); }
+html.js .tile-info { display: none; }
+.tile-info > * + * { margin-top: 12px; }
+.tile-title { font-weight: 500; }
+.tile-meta { font-size: var(--t-small); letter-spacing: 0.06em; color: var(--grey); }
+
+/* The full-screen viewer. Any click outside a link closes it, as does Escape. */
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #FFFFFF;
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  overflow: auto;
+  cursor: zoom-out;
 }
-
-/* Content */
-main { margin-top: 64px; }
-html.js .panel { display: none; }
-html.js .panel.is-active { display: block; }
-.panel > * + * { margin-top: 56px; }
-[data-panel="about"] > p + p { margin-top: 24px; }
-
-.entry > * + * { margin-top: 0; }
-.entry-title { font-weight: 600; margin: 0; }
-/* Company mark in a Work entry. Full colour on the owner's instruction of 2026-08-21
-   (PRD section 9 exception, decision 41), enlarged to a 40px band on the owner's
-   instruction of 2026-08-24 (decision 44). At 40px a mark no longer fits inside the
-   title's 27.19px line box, so a Work entry is a two-column grid and the mark is a real
-   left column aligned against the title-and-meta block rather than an inline image with a
-   vertical-align nudge. No box, border, or background — the exception covers the mark only.
-   The column is a fixed 40px, so all four company names share one left edge (decision 42).
-   `object-fit: contain` keeps each mark's own aspect ratio inside it, left-aligned; nothing
-   is stretched or cropped. Scoped to Work — the Projects panel shares .entry and
-   .entry-title and must not gain a column. */
-[data-panel="work"] .entry { display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; }
-[data-panel="work"] .entry > * { grid-column: 2; }
-[data-panel="work"] .entry-logo { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
-.entry-logo { width: 40px; height: 40px; object-fit: contain; object-position: left center; }
-.entry-meta { color: var(--grey); font-size: var(--t-meta); margin: 2px 0 0; }
-.entry-body { margin-top: 16px; }
-.entry-links { font-size: var(--t-meta); margin-top: 12px; }
-.note { color: var(--grey); }
-
-/* A Projects entry is a rounded image card that shows the screenshot and nothing else at
-   rest; the title, meta, and one-sentence description sit in an overlay revealed on hover
-   (owner's instruction 2026-08-25, PRD section 9 exception, decisions 45, 48-52 and 53).
-   The card is the site's only border-as-styling and, with the headshot, one of only two
-   elements permitted a non-zero border-radius — `check-design-rules.py` gates both by name.
-   `overflow: hidden` is what makes the radius clip the screenshot, so no square image corner
-   pokes out past it. Nothing else is granted: no shadow, no gradient, no tinted panel.
-   One card per row at full measure, because at three across each image rendered about
-   234x97 and was unreadable (decision 51).
-   Motion stays at zero (decision 52). The reveal is an opacity switch with no transition and
-   no transform; section 9's motion rule and CI's `transition` ban were not relaxed for it.
-   The reveal must reach a visitor who cannot hover, so it is not hover-only: `:focus-within`
-   opens it for a keyboard user, and anywhere the overlay is not offered the same text is laid
-   out permanently under the image instead (decision 53). Its text is real markup at all times,
-   only visually hidden by `opacity: 0`, so a screen reader reads all three descriptions with
-   no interaction — do not "clean up" that markup as dead, and do not move it into CSS
-   `content` or a script.
-   Scoped to Projects throughout, the mirror of the Work grid's scoping: Work shares .entry
-   and .entry-title and must not gain a border, exactly as Projects must not gain a logo
-   column. A linked project's card is the click target: the title's <a> stretches an empty
-   ::after over the whole card, which keeps the visible link on the title text (decision 29)
-   rather than wrapping the prose in an anchor and flattening it to link colour. Chalk has no
-   confirmed destination (decision 47) so it carries no anchor at all and nothing in its card
-   implies a click; it takes `tabindex="0"` instead, which is the only way a keyboard user
-   reaches a card with no focusable descendant. `.entry-links` is positioned so it paints
-   above the stretched ::after and its Repository link stays independently clickable. */
-[data-panel="projects"] .cards {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
+.viewer[open] { display: flex; animation: appear 0.16s ease-out; }
+.viewer::backdrop { background: #FFFFFF; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+.viewer-inner {
+  margin: auto;
+  width: min(90vw, 1200px);
+  padding: var(--gutter) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  text-align: center;
 }
-[data-panel="projects"] .entry {
-  position: relative;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  overflow: hidden;
-}
-[data-panel="projects"] .entry-shot { display: block; width: 100%; height: auto; }
-/* The permanent layout is the DEFAULT and the overlay is the enhancement, so a card only
-   hides its text where the device has proved it can hover and the card is wide enough to
-   hold the overlay. Everywhere else — every touch device at any width, and every hovering
-   window below the floor — the title, meta, description, and any links row sit under the
-   image, unscrimmed, with nothing to tap. */
-[data-panel="projects"] .entry-reveal { padding: 20px; }
-[data-panel="projects"] .entry-title a::after { content: ""; position: absolute; inset: 0; }
-[data-panel="projects"] .entry-links { position: relative; }
-/* The overlay is gated on hover and pointer capability rather than on viewport width
-   (decision 53), because width alone answered the wrong question: an iPad at 768px reports
-   a wide viewport and no hover, so under the old rule it showed three unlabelled
-   screenshots and a tap left the site with nothing naming the destination.
-   The `min-width` floor is measured, not guessed, and closes a second defect. The card's
-   height is locked to the image's 12:5 ratio while the overlay's text grows as the card
-   narrows, so `justify-content: flex-end` pushed the excess past the *top* edge, where
-   `overflow: hidden` cut the title off. Title-top offsets against the card's top edge,
-   negative meaning clipped away: 561px -53 / -85 / -49, 600px -36 / -69 / -9, 640px
-   +8 / -28 / +35, 700px +33 / +24 / +60, 720px +41 / +32 / +68, 768px +88 / +52 / +88
-   (ManuAI / PatientScope / Chalk). PatientScope's overlay is the tallest — longest
-   description plus the Repository row — and only clears the overlay's own 28px top padding
-   from 720px up, so the floor is 768px: the first round value above the measured one, and
-   one that also keeps an iPad-width window on the permanent layout. Do not lower it without
-   re-measuring PatientScope. */
-@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-  /* The scrim is flat white rather than a dark wash so the overlay keeps the site's own
-     colour language — near-black text, grey meta, the link accent — over screenshots that
-     range from ManuAI's dark camera feed to PatientScope's white dashboard. At 0.94 the
-     composite is effectively white under every one of them, so the contrast the text gets
-     does not depend on which image it happens to sit on. */
-  [data-panel="projects"] .entry-reveal {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 28px;
-    background: rgba(255, 255, 255, 0.94);
-    opacity: 0;
-  }
-  [data-panel="projects"] .entry:hover .entry-reveal,
-  [data-panel="projects"] .entry:focus-within .entry-reveal { opacity: 1; }
-}
+.viewer-inner:focus { outline: none; }
+.viewer-image { width: 100%; max-height: 68dvh; object-fit: contain; }
+.viewer-text { max-width: 30em; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.viewer-text .quiet { justify-content: center; }
+.viewer-text:empty { display: none; }
 
-/* Blog — the index list and a post page. A post page carries this same stylesheet,
-   lifted verbatim out of blog.html when it is published (api/_lib/render.js), which is
-   how a file nobody hand-writes stays inside `stylesheets-identical`.
-   Nothing here is new decoration. The index list reuses the .entry classes Work and
-   Projects already share, and a post body is the About panel's 24px rhythm applied to
-   prose. Quotations and code are set off by indent alone: PRD section 9 permits exactly
-   one declared font family and no borders-as-styling, so a monospace stack and a rule down
-   the side of a blockquote are both out. <code> and <pre> therefore declare a size from
-   the site's own three and leave the face to the browser's default for those elements —
-   that is the plain behaviour of plain HTML, not a second stack this sheet chose. */
-.posts > * + * { margin-top: 56px; }
-.post-title { font-size: var(--t-lead); font-weight: 600; margin: 0; line-height: 1.35; }
-.post-meta { color: var(--grey); font-size: var(--t-meta); margin: 2px 0 0; }
-.post-body { margin-top: 40px; }
-/* The rhythm is set once, on the block's children, and the element rules below deliberately
-   declare no margin of their own. Setting `margin: 0` on `h2`, `blockquote`, and `pre`
-   individually is the obvious way to write this and it is wrong: `.post-body h2` outranks
-   `.post-body > * + *`, so every heading and quotation collapsed flush against the
-   paragraph above it. A heading takes more air than a paragraph, and that is the one
-   deliberate exception. */
+/* Inner pages share the home page's measure. The name still runs edge to edge, so the
+   page is full width and everything after the header is held to the measure. */
+.page { padding-bottom: var(--gutter); }
+.page > :not(header) { width: var(--measure); margin-left: auto; margin-right: auto; }
+.page > header + * { margin-top: 168px; }
+.page-title { font-size: var(--t-body); font-weight: 500; line-height: 1.3; margin: 0 0 104px; }
+.page-foot { margin-top: 176px; }
+/* On an inner page the grid keeps to the measure, two across, so a screenshot stays legible. */
+.page .collection { padding: 0; }
+.page .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 96px var(--gutter); }
+/* Every screenshot shares one wide shape, so the square that evens out photographs only adds space here. */
+.page .tile-open { aspect-ratio: auto; padding: 0; }
+.page .tile-open img { max-height: none; width: 100%; }
+
+/* Writing: the index and a post. */
+.posts > * + * { margin-top: 88px; }
+.entry-title { font-weight: 500; }
+.entry-meta, .post-meta { color: var(--grey); font-size: var(--t-small); letter-spacing: 0.06em; margin-top: 6px; }
+.entry-body { margin-top: 8px; }
+.note { color: var(--grey); font-size: var(--t-small); letter-spacing: 0.06em; }
+.post-title { font-size: var(--t-body); font-weight: 500; line-height: 1.3; margin: 0; }
+.post-body { margin-top: 88px; }
+/* The rhythm is set once on the children; a heading takes more air than a paragraph. */
 .post-body > * { margin: 0; }
-.post-body > * + * { margin-top: 24px; }
-.post-body > * + h2 { margin-top: 40px; }
-.post-body h2 { font-size: var(--t-lead); font-weight: 600; line-height: 1.35; }
-.post-body h3 { font-size: var(--t-body); font-weight: 600; }
-.post-body ul, .post-body ol { padding: 0 0 0 20px; }
-/* Indented further than a list, so a quotation does not read as one more bullet. Depth is
-   the whole treatment: section 9 forbids borders-as-styling, so the rule down the left that
-   a blockquote usually gets is out, and so is a second colour. */
-.post-body blockquote { padding-left: 32px; }
-.post-body blockquote > * + * { margin-top: 24px; }
-.post-body pre { padding: 0 0 0 20px; overflow-x: auto; font-size: var(--t-meta); }
-.post-body code { font-size: var(--t-meta); }
-.post-back { margin-top: 56px; font-size: var(--t-meta); }
+.post-body > * + * { margin-top: 1.4em; }
+.post-body > * + h2 { margin-top: 2em; }
+.post-body h2 { font-size: var(--t-body); font-weight: 600; line-height: 1.3; }
+.post-body h3 { font-size: var(--t-body); font-weight: 500; }
+.post-body ul, .post-body ol { padding: 0 0 0 1.1em; }
+.post-body blockquote { padding-left: 1.25em; color: var(--grey); }
+.post-body blockquote > * + * { margin-top: 1.25em; }
+.post-body pre { overflow-x: auto; font-size: var(--t-small); }
+.post-body code { font-size: var(--t-small); }
+.post-back { margin-top: 176px; font-size: var(--t-small); letter-spacing: 0.06em; }
+.post-back a { border: 0; padding: 12px 6px; margin: -12px -6px; }
+.post-back a:hover { background-color: transparent; color: var(--grey); }
 
 /* Journey */
-.era { }
-.era + .era { margin-top: 96px; }
-.era-title { font-size: var(--t-lead); font-weight: 600; margin: 0 0 4px; line-height: 1.35; }
-.era-range { color: var(--grey); font-size: var(--t-meta); margin: 0 0 40px; }
-.jentry + .jentry { margin-top: 56px; }
-.jentry.work { padding-left: 32px; }
-.jlabel { color: var(--grey); font-size: var(--t-meta); margin: 0 0 4px; }
-.jtitle { font-size: var(--t-body); font-weight: 600; margin: 0; line-height: 1.6; }
-.jmeta { color: var(--grey); font-size: var(--t-meta); margin: 2px 0 0; }
-.jtext { margin-top: 12px; }
-.photos { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
-.photo { flex: 0 0 auto; width: calc(50% - 6px); max-width: 100%; margin: 0; }
-.photo img { display: block; width: 100%; max-width: 100%; height: auto; }
-.photo figcaption { color: var(--grey); font-size: var(--t-meta); margin-top: 8px; }
+.era + .era { margin-top: 200px; }
+.era-title { font-size: var(--t-body); font-weight: 500; line-height: 1.3; margin: 0; }
+.era-range { color: var(--grey); font-size: var(--t-small); letter-spacing: 0.06em; margin: 6px 0 72px; }
+.jentry + .jentry { margin-top: 96px; }
+.jentry.work { padding-left: 1.25em; }
+.jlabel, .jmeta { color: var(--grey); font-size: var(--t-small); letter-spacing: 0.06em; }
+.jlabel { margin: 0 0 6px; }
+.jmeta { margin-top: 6px; }
+.jtitle { font-size: var(--t-body); font-weight: 500; line-height: 1.3; margin: 0; }
+.jtext { margin-top: 16px; }
+.photos { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); align-items: start; }
+.photo { margin: 0; }
+.photo img { width: 100%; }
+.photo figcaption { color: var(--grey); font-size: var(--t-small); letter-spacing: 0.06em; margin-top: 12px; }
 
-@media (max-width: 560px) {
-  .page { padding: 48px 20px 120px; }
-  .masthead img { width: 104px; height: 104px; }
-  .masthead { gap: 16px; }
-  main { margin-top: 48px; }
-  .tabs { gap: 8px 16px; font-size: var(--t-meta); }
-  .jentry.work { padding-left: 16px; }
-  .era + .era { margin-top: 72px; }
-  .photo { width: 100%; }
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  :root {
+    --t-display: min(56px, calc((100vw - 56px) * 0.14));
+    --t-body: clamp(19px, 5vw, 23px);
+    --page-inset: 28px;
+    --measure: calc(100% - 56px);
+  }
+  .about { padding: calc(var(--clearance) + 24px) 0 0; }
+  .contact { position: static; justify-content: flex-start; width: var(--measure); margin: 40px auto 0; padding: 0 0 72px; }
+  .grid, .page .grid { grid-template-columns: minmax(0, 1fr); }
+  .tile-open { aspect-ratio: auto; padding: 32px 0; }
+  .tile-info { padding: 0 0 32px; }
+  .page > header + * { margin-top: 104px; }
+  .page-title { margin-bottom: 72px; }
+  .photos { grid-template-columns: minmax(0, 1fr); }
+  .era + .era { margin-top: 144px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  a, .quiet a, .contact, .masthead.is-fixed .name > span { transition: none; }
+  .bio[data-stream] .tok { opacity: 1; animation: none; }
+  .viewer[open] { animation: none; }
 }
 </style>
 </head>
 <body>
 <div class="page">
 
-  <header>
-    <div class="masthead">
-      <img src="headshot.jpg" alt="Jonathan Gong">
-      <div class="identity">
-        <h1 class="name"><a href="index.html" style="color:inherit;text-decoration:none">Jonathan Gong</a></h1>
-        <p class="oneline">Information systems student at Carnegie Mellon.</p>
-        <p class="links">
-          <a href="https://github.com/jagong-cmu" aria-label="GitHub"><svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
-          <a href="https://linkedin.com/in/gong-jonathan" aria-label="LinkedIn"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg></a>
-          <a href="mailto:jagong@andrew.cmu.edu" aria-label="Email"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M1 4h22v16H1V4zm2 2.4V18h18V6.4l-9 6.9-9-6.9zM19.6 6H4.4l7.6 5.8L19.6 6z"/></svg></a>
-        </p>
-      </div>
-    </div>
-
-    <nav class="tabs" aria-label="Sections">
-      <a href="index.html#about">About</a>
-      <a href="index.html#work">Work</a>
-      <a href="index.html#projects">Projects</a>
-      <a href="journey.html" aria-current="page">Journey</a>
-      <a href="blog.html">Blog</a>
-    </nav>
+  <header class="masthead">
+    <p class="name"><a href="index.html"><span class="first">Jonathan</span> <span class="last">Gong</span></a></p>
   </header>
+
+  <h1 class="page-title">Journey</h1>
 
   <main>
 
+    <section class="era">
+      <h2 class="era-title">Fall 2026, back in Pittsburgh</h2>
+      <p class="era-range">September 2026 &ndash; Present</p>
+      <article class="jentry work">
+        <p class="jlabel">Work</p>
+        <h3 class="jtitle">Co-founder at <a href="https://hardbook.io">Hardbook</a></h3>
+        <p class="jmeta">Pittsburgh, PA &middot; November 2026 &ndash; Present</p>
+        <p class="jtext">Independent valuations for data center GPUs, for the lenders who finance them.</p>
+      </article>
+      <article class="jentry">
+        <h3 class="jtitle">Two hackathons in September</h3>
+        <p class="jmeta">September 2026</p>
+        <p class="jtext">Dojo at HackMIT, a build guide you follow through smart glasses, and Aria at HackCMU, a karaoke battle arena.</p>
+      </article>
+
+    </section>
     <section class="era">
       <h2 class="era-title">Summer 2026 in San Francisco</h2>
       <p class="era-range">June 2026 &ndash; August 2026</p>
@@ -375,6 +394,52 @@ html.js .panel.is-active { display: block; }
 
   </main>
 
+  <nav class="quiet page-foot" aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="projects.html">Projects</a>
+    <a href="journey.html">Journey</a>
+    <a href="blog.html">Blog</a>
+    <a href="mailto:jagong@andrew.cmu.edu">Email</a>
+    <a class="icon" href="https://linkedin.com/in/gong-jonathan" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+    <a class="icon" href="https://github.com/jagong-cmu" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    <a class="icon" href="https://x.com/randomuserforj" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+  </nav>
+
 </div>
+<script>
+/* Pixelate a picture under the mouse: it breaks into coarse blocks, then resolves back.
+   A canvas a few dozen cells wide is laid over the image, redrawn smaller then larger, and
+   stretched to the image's size without smoothing. Only for a mouse, never for a visitor
+   who has asked for reduced motion. */
+(function () {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var CELLS = [72, 36, 20, 12, 8, 12, 20, 36, 72, 140]; // blocks across, one frame each
+  var FRAME = 50;
+  document.querySelectorAll(".tile-open img, .photo img").forEach(function (img) {
+    var host = img.parentElement, veil = null, busy = false;
+    host.addEventListener("pointerenter", function (e) {
+      if (e.pointerType !== "mouse" || busy || !img.complete || !img.naturalWidth) return;
+      busy = true;
+      veil = veil || document.createElement("canvas");
+      veil.className = "pixel-veil";
+      veil.setAttribute("aria-hidden", "true");
+      veil.style.left = img.offsetLeft + "px";
+      veil.style.top = img.offsetTop + "px";
+      veil.style.width = img.offsetWidth + "px";
+      veil.style.height = img.offsetHeight + "px";
+      host.appendChild(veil);
+      var ctx = veil.getContext("2d"), ratio = img.offsetHeight / img.offsetWidth, i = 0;
+      (function step() {
+        if (i === CELLS.length) { veil.remove(); busy = false; return; }
+        var w = CELLS[i++];
+        veil.width = w;
+        veil.height = Math.max(1, Math.round(w * ratio));
+        ctx.drawImage(img, 0, 0, veil.width, veil.height);
+        setTimeout(step, FRAME);
+      })();
+    });
+  });
+})();
+</script>
 </body>
 </html>
