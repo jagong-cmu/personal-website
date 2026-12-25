@@ -56,12 +56,20 @@ def discover_pages(root):
 ALLOWED_LINK_PREFIXES = (
     "https://github.com/jagong-cmu",
     "https://linkedin.com/in/gong-jonathan",
+    # The owner's X profile, confirmed by the owner on 2026-12-25 (PRD decision 73).
+    "https://x.com/randomuserforj",
     # Companies the owner has confirmed by name (PRD decision 30). Only confirmed ones are
     # listed: an unlinked company name is correct, a guessed domain is not.
     "https://scottylabs.org",
     "https://996ventures.com",
     "https://www.corgi.insure",
     "https://scurryconsulting.com",
+    # Hardbook, confirmed by the owner on 2026-12-25 (PRD decision 69).
+    "https://hardbook.io",
+    # The CMU Simulator deployment, confirmed by the owner on 2026-12-25 (PRD decision 72).
+    "https://cmu-simulator.vercel.app",
+    # Mellion, the daily CMU trivia game (mellion.vercel.app redirects here), confirmed by the owner on 2026-12-25 (PRD decision 72).
+    "https://mellion.fun",
     # Projects the owner has confirmed by name, on the same terms (PRD decision 47). Chalk
     # is deliberately unlinked: the owner declined a destination for it, so it stays plain
     # text rather than acquiring a guessed one.
@@ -87,18 +95,14 @@ SITE_ORIGIN = "https://jonathangong.com"
 # `stylesheet` above all — is a fetch this page does not make. See PRD decision 37.
 ALLOWED_LINK_RELS = frozenset({"canonical", "icon", "apple-touch-icon"})
 
-# Selectors permitted a non-zero `border-radius`. The site is square; each exception is
-# granted by name in PRD.md section 9 — `.masthead img` is the circular headshot (2026-08-19)
-# and the Projects image card is the rounded card (2026-08-25, decision 49).
+# Selectors permitted a non-zero `border-radius`. None: since the okfrank-style redesign of
+# 2026-12-25 (PRD section 9, decision 68) every element on the site is square, and the two
+# earlier grants — the circular headshot and the rounded Projects card — went with the
+# elements they named. The mechanism stays so a future grant is made by name, here, rather
+# than by loosening the rule.
 #
-# Matched against the whole selector, comma part by comma part, and never as a substring:
-# `[data-panel="projects"] .entry-title` shares a prefix with the card and must NOT inherit
-# the permission from it, and `.masthead img, .anything-else` must not launder a radius onto
-# `.anything-else` by naming the headshot alongside it.
-RADIUS_EXEMPT_SELECTORS = frozenset({
-    ".masthead img",
-    '[data-panel="projects"] .entry',
-})
+# Matched against the whole selector, comma part by comma part, and never as a substring.
+RADIUS_EXEMPT_SELECTORS = frozenset()
 
 
 def attribute_of(tag, name):
@@ -340,13 +344,20 @@ def check_no_decoration(path, text):
             fail("no-decoration", path, n, "text-shadow is not permitted.")
         if re.search(r"(linear|radial|conic)-gradient", stripped, re.I):
             fail("no-decoration", path, n, "Gradients are not permitted; backgrounds are flat.")
-        if re.search(r"@keyframes", stripped, re.I):
-            fail("no-decoration", path, n, "@keyframes animation is not permitted; motion is near-zero.")
-        if re.search(r"\btransition\s*:", stripped, re.I):
-            fail("no-decoration", path, n,
-                 "transition is not permitted. Tab switching is instant and nothing eases in.")
-        if re.search(r"\banimation\s*:\s*(?!none)", stripped, re.I):
-            fail("no-decoration", path, n, "animation is not permitted.")
+
+    # Motion is permitted since decision 68 (the bio streams in, the name shrinks, a link
+    # fills on hover), but only on a page whose sheet also turns it off for a visitor who
+    # has asked for reduced motion. A sheet that moves and offers no way out fails.
+    # The scan reads every line of real CSS, inline `style=` included; the opt-out has to be
+    # in a <style> block, because a media query is the only place one can be written.
+    moving = [n for n, line in css_lines_of(text)
+              if re.search(r"@keyframes|\btransition\s*:|\banimation\s*:\s*(?!none)", line, re.I)]
+    sheet = "\n".join(styles_of(text))
+    if moving and not re.search(r"@media[^{]*prefers-reduced-motion\s*:\s*reduce", sheet, re.I):
+        fail("reduced-motion", path, min(moving),
+             "The stylesheet declares motion but has no `@media (prefers-reduced-motion: "
+             "reduce)` block to switch it off. Motion is permitted only with that opt-out "
+             "(PRD section 9, decision 68).")
 
     # border-radius: only the selectors named in RADIUS_EXEMPT_SELECTORS may carry one.
     for css in styles_of(text):
@@ -357,12 +368,11 @@ def check_no_decoration(path, text):
                     continue
                 parts = {part.strip() for part in selector.split(",") if part.strip()}
                 if not parts or not parts <= RADIUS_EXEMPT_SELECTORS:
-                    named = ", ".join(f"`{s}`" for s in sorted(RADIUS_EXEMPT_SELECTORS))
                     fail("no-decoration", path, None,
                          f"border-radius: {value} on `{selector}`.\n"
-                         f"    Only {named} may carry a non-zero border-radius — the circular "
-                         f"headshot and the Projects image card, each granted by name in PRD "
-                         f"section 9. Every other element on the site is square.")
+                         f"    Every element on the site is square (PRD section 9, decision 68). "
+                         f"A radius is granted only by naming its selector in "
+                         f"RADIUS_EXEMPT_SELECTORS.")
 
 
 # --------------------------------------------------------------------------------------

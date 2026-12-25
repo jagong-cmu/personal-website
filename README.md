@@ -24,8 +24,8 @@ every decision.
 
 ## Current state
 
-`index.html`, `journey.html` and `blog.html` at the repository root, together with
-`headshot.jpg`, the `journey/` photographs, the `logos/` company marks, the `projects/`
+`index.html`, `projects.html`, `journey.html` and `blog.html` at the repository root, together with
+`headshot.jpg`, the `journey/` and `photography/` photographs, the `logos/` company marks, the `projects/`
 screenshots, the root icons, and `robots.txt` / `sitemap.xml`, are the live site at
 <https://jonathangong.com>, deployed on Vercel zero-config. They are hand-written HTML with
 an inline `<style>` block and no build step, no framework, and no dependencies —
