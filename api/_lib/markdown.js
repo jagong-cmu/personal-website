@@ -51,7 +51,11 @@ function renderInline(rawText) {
     // break out of the attribute. It is decoded only to judge the scheme.
     const decoded = target.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
     if (!safeHref(decoded)) return label || match;
-    return `<a href="${target}">${label}</a>`;
+    // A link to another site opens in a new tab; one within this site stays in place.
+    const external = /^https?:\/\//i.test(decoded);
+    return external
+      ? `<a href="${target}" target="_blank" rel="noopener noreferrer">${label}</a>`
+      : `<a href="${target}">${label}</a>`;
   });
 
   text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
