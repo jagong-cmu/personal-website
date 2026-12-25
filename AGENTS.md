@@ -120,6 +120,7 @@ Load-bearing details that look removable and are not:
   measure, and why the inner-page name is a `<p>` (a post's `<h1>` is its title). Only
   `index.html` carries `is-fixed`, the blend mode and the scroll shrink; the shrink is a
   `transform: scale()`, not a font-size change, which would make a fourth type size.
+- **A link to another site opens in a new tab** (`target="_blank" rel="noopener noreferrer"`, PRD decision 78); links between the site's own pages and `mailto:` links do not. `api/_lib/markdown.js` does the same for links in posts.
 - **Links carry negative horizontal margin to cancel their hover padding**, so punctuation sits
   flush. A link that is a layout box (the name, the small rows) resets the margin.
 - `logos/` and `headshot.jpg` are no longer shown on any page. The headshot is still the
